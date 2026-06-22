@@ -1,0 +1,115 @@
+﻿@page
+@model DongHoangNguyenRazorPages.Pages.Admin.ReportModel
+@{
+    ViewData["Title"] = "News Statistic Report";
+}
+
+<div class="container mt-4">
+    <div class="mb-4">
+        <h2><i class="bi bi-graph-up-arrows text-success me-2"></i>News Statistic Report</h2>
+        <p class="text-muted small">Generate and view news article statistics based on creation period.</p>
+    </div>
+
+    <div class="card shadow-sm mb-4 border-0 bg-light">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small">Start Date</label>
+                    <input type="date" name="StartDate" value="@Model.StartDate?.ToString("yyyy-MM-dd")" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small">End Date</label>
+                    <input type="date" name="EndDate" value="@Model.EndDate?.ToString("yyyy-MM-dd")" class="form-control" required />
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-success fw-bold w-100 shadow-sm">
+                        <i class="bi bi-filter-square me-1"></i>Generate Report
+                    </button>
+                    <a asp-page="./Report" class="btn btn-outline-secondary shadow-sm" title="Reset">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.StartDate != null && Model.EndDate != null)
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-list-stars me-2"></i>Report Results
+                    <span class="fs-6 fw-normal text-light-50">
+                        (From @Model.StartDate?.ToString("dd/MM/yyyy") to @Model.EndDate?.ToString("dd/MM/yyyy"))
+                    </span>
+                </h5>
+                <span class="badge bg-success fs-6 shadow-sm">
+                    Total Articles: @(Model.ReportData?.Count ?? 0)
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 border align-middle">
+                        <thead class="table-secondary text-uppercase font-monospace small">
+                            <tr>
+                                <th style="width: 15%;">Created Date</th>
+                                <th style="width: 35%;">News Title</th>
+                                <th style="width: 25%;">Category</th>
+                                <th style="width: 15%;">Source</th>
+                                <th style="width: 10%; text-align: center;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.ReportData != null && Model.ReportData.Any())
+                            {
+                                foreach (var item in Model.ReportData)
+                                {
+                                    <tr>
+                                        <td class="fw-bold text-secondary">
+                                            <i class="bi bi-calendar3 me-1 small"></i>@item.CreatedDate?.ToString("dd/MM/yyyy HH:mm")
+                                        </td>
+                                        <td class="fw-bold text-dark text-truncate" style="max-width: 300px;">
+                                            @item.NewsTitle
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info-subtle text-info border border-info-subtle px-2">
+                                                @(item.Category?.CategoryName ?? "N/A")
+                                            </span>
+                                        </td>
+                                        <td class="text-muted small">@item.NewsSource</td>
+                                        <td style="text-align: center;">
+                                            @if (item.NewsStatus == true)
+                                            {
+                                                <span class="badge bg-success-subtle text-success px-2 border border-success-subtle">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger-subtle text-danger px-2 border border-danger-subtle">Inactive</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-5">
+                                        <i class="bi bi-folder-x display-4 d-block text-secondary mb-2"></i>
+                                        No news articles were created during this period.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center text-muted py-5 border rounded bg-white shadow-sm">
+            <i class="bi bi-calendar-range display-3 d-block text-secondary mb-3"></i>
+            <h5>Please select a Date Period above to generate the report data.</h5>
+        </div>
+    }
+</div>

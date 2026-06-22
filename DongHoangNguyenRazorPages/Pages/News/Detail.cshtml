@@ -1,0 +1,78 @@
+﻿@page
+@model FUNewsManagementRazorPages.Pages.News.DetailModel
+@{
+    ViewData["Title"] = Model.Article?.NewsTitle ?? "Article Details";
+}
+
+<div class="container mt-4" style="max-width: 900px;">
+    @if (Model.Article != null)
+    {
+        <div class="mb-3">
+            <a asp-page="./Index" class="btn btn-sm btn-outline-secondary fw-bold px-3">
+                <i class="bi bi-arrow-left me-1"></i>Back to News Portal
+            </a>
+        </div>
+
+        <article class="card shadow-sm border-0 p-4 p-md-5 bg-white rounded">
+            <header class="mb-4 pb-3 border-bottom">
+                <div class="mb-2">
+                    <span class="badge bg-primary px-3 py-2 fs-6 shadow-sm">
+                        @(Model.Article.Category?.CategoryName ?? "General")
+                    </span>
+                </div>
+
+                <h1 class="fw-bold text-dark display-6 mb-3">@Model.Article.NewsTitle</h1>
+
+                <div class="row row-gap-2 align-items-center text-muted small">
+                    <div class="col-sm-6">
+                        <i class="bi bi-calendar3 me-1"></i>Published: <span class="fw-bold">@Model.Article.CreatedDate?.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Article.NewsSource))
+                    {
+                        <div class="col-sm-6 text-sm-end">
+                            <i class="bi bi-link-45deg me-1"></i>Source:
+                            <a href="#" class="text-decoration-none fw-bold target-blank">@Model.Article.NewsSource</a>
+                        </div>
+                    }
+                </div>
+            </header>
+
+            <div class="lead text-secondary fw-normal mb-4 bg-light p-3 rounded border-start border-primary border-4 style-italic">
+                "@Model.Article.Headline"
+            </div>
+
+            <div class="article-content text-dark mb-5 lh-lg fs-5" style="white-space: pre-line; text-align: justify;">
+                @Model.Article.NewsContent
+            </div>
+
+            <footer class="pt-4 border-top">
+                <h6 class="fw-bold text-secondary mb-3"><i class="bi bi-tags-fill me-2"></i>Related Tags:</h6>
+                <div>
+                    @if (Model.Article.Tags != null && Model.Article.Tags.Any())
+                    {
+                        foreach (var tag in Model.Article.Tags)
+                        {
+                            <span class="badge bg-info text-dark me-2 mb-2 p-2 px-3 shadow-sm rounded-pill font-monospace">
+                                #@tag.TagName
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted small"><em>No tags attached to this article.</em></span>
+                    }
+                </div>
+            </footer>
+        </article>
+    }
+    else
+    {
+        <div class="alert alert-danger text-center fw-bold py-5" role="alert">
+            <i class="bi bi-exclamation-octagon display-4 d-block mb-3"></i>
+            Article not found or you do not have permission to view it.
+            <div class="mt-3">
+                <a asp-page="./Index" class="btn btn-danger btn-sm">Return to Portal</a>
+            </div>
+        </div>
+    }
+</div>

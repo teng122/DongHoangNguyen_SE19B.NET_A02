@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="DongHoangNguyenRazorPages/DongHoangNguyenRazorPages.csproj" />
+  <Project Path="FUNewsManagement.DataAccess/DataAccess.csproj" />
+  <Project Path="FUNewsManagement.Repository/Repository.csproj" />
+  <Project Path="Service/Service.csproj" />
+</Solution>

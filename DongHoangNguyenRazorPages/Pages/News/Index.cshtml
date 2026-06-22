@@ -1,0 +1,123 @@
+﻿@page
+@model FUNewsManagementRazorPages.Pages.News.IndexModel
+@{
+    ViewData["Title"] = "News Portal";
+}
+
+<div class="container mt-4">
+    <div class="row align-items-center mb-4 row-gap-3">
+        <div class="col-md-6">
+            <h2 class="text-primary fw-bold mb-0">
+                <i class="bi bi-newspaper me-2"></i>FU News Portal
+            </h2>
+            <p class="text-muted mb-0 small">Stay updated with the latest campus news and articles</p>
+        </div>
+        <div class="col-md-6">
+            <form method="get" class="d-flex shadow-sm rounded position-relative bg-white">
+                <input type="text" name="searchString" id="txtSearch" value="@Model.CurrentSearch"
+                       class="form-control border-end-0 rounded-start pe-5"
+                       placeholder="Search articles by title or headline..." />
+
+                @if (!string.IsNullOrEmpty(Model.CurrentSearch))
+                {
+                    <a href="./News" class="btn position-absolute end-0 top-50 translate-middle-y text-muted border-0 bg-transparent"
+                       style="margin-right: 50px; z-index: 5;" title="Clear search">
+                        <i class="bi bi-x-circle-fill"></i>
+                    </a>
+                }
+
+                <button type="submit" class="btn btn-primary rounded-end px-4">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @if (Model.NewsArticles != null && Model.NewsArticles.Any())
+        {
+            foreach (var item in Model.NewsArticles)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 transition-card">
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="mb-2">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                                    @(item.Category?.CategoryName ?? "General")
+                                </span>
+                            </div>
+
+                            <h5 class="card-title fw-bold text-dark mb-2 text-line-clamp-2">
+                                @item.NewsTitle
+                            </h5>
+
+                            <p class="card-text text-muted small mb-3 text-line-clamp-3">
+                                @item.Headline
+                            </p>
+
+                            <div class="mb-3 mt-auto">
+                                @if (item.Tags != null && item.Tags.Any())
+                                {
+                                    foreach (var tag in item.Tags)
+                                    {
+                                        <span class="badge bg-light text-secondary border me-1 mb-1 small">
+                                            <i class="bi bi-tag-fill me-1 small"></i>@tag.TagName
+                                        </span>
+                                    }
+                                }
+                            </div>
+
+                            <div class="border-top pt-3 d-flex justify-content-between align-items-center mt-2">
+                                <div class="small text-muted">
+                                    <div class="mb-1"><i class="bi bi-calendar3 me-1"></i>@item.CreatedDate?.ToString("dd/MM/yyyy")</div>
+                                    @if (!string.IsNullOrEmpty(item.NewsSource))
+                                    {
+                                        <div class="text-truncate" style="max-width: 150px;">
+                                            <i class="bi bi-link-45deg me-1"></i>@item.NewsSource
+                                        </div>
+                                    }
+                                </div>
+                                <a asp-page="./Detail" asp-route-id="@item.NewsArticleId" class="btn btn-sm btn-outline-primary fw-bold px-3 shadow-sm">
+                                    Read More <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center text-muted py-5">
+                <i class="bi bi-journal-x display-3 d-block text-secondary mb-3"></i>
+                <h5>No news articles found matching your criteria.</h5>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    /* CSS hỗ trợ giới hạn dòng chữ hiển thị đều card */
+    .text-line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .text-line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .transition-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .transition-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.12) !important;
+        }
+</style>

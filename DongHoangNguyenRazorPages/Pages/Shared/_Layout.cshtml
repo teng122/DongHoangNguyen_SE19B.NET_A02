@@ -1,0 +1,136 @@
+﻿@using Microsoft.AspNetCore.Http
+
+@{
+    // Lấy thông tin từ Session tương tự như cũ
+    var roleText = Context.Session.GetString("Role");
+    var role = Context.Session.GetInt32("Role");
+
+    var email = Context.Session.GetString("Email");
+    var userName = Context.Session.GetString("UserName");
+
+    bool isLoggedIn = !string.IsNullOrEmpty(email);
+    bool isAdmin = (roleText == "Admin");
+
+    bool isLecturer = (role == 2); // Lecturer role = 2 [cite: 24, 73]
+    bool isGuest = !isLoggedIn;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DongHoangNguyenRazorPages</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/DongHoangNguyenRazorPages.styles.css" asp-append-version="true" />
+</head>
+<body>
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                @* Logo thương hiệu trỏ về trang xem tin tức *@
+                <a class="navbar-brand text-primary fw-bold" asp-page="/News/Index">FUNews</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav me-auto">
+                        @* ĐÃ BỎ HOÀN TOÀN NÚT HOME Ở ĐÂY *@
+
+                        @* 🧑‍🏫 MENU XEM BÁO: Chỉ hiển thị cho Guest và Lecturer *@
+                        @if (isGuest || isLecturer)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-bold text-success" asp-page="/News/Index">
+                                    <i class="bi bi-newspaper me-1"></i>View News Articles
+                                </a>
+                            </li>
+                        }
+
+                        @* 👑 ADMIN ROLE *@
+                        @if (isLoggedIn && isAdmin)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/Admin/AccountManagement">Account Management</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Account/Report">Report Statistics</a></li>
+                        }
+
+                        @* 🧑‍💼 STAFF ROLE (Role == 1) *@
+                        @if (isLoggedIn && !isAdmin && role == 1)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/Category/Index">Category Management</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/NewsArticle/Index">News Management</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Profile/History">My News History</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Profile/Index">My Profile</a></li>
+                        }
+
+                        @* 🧑‍🏫 LECTURER ROLE (Role == 2) bổ sung lại nút Profile giống cũ *@
+                        @if (isLoggedIn && !isAdmin && role == 2)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Profile/Index">My Profile</a>
+                            </li>
+                        }
+                    </ul>
+
+                    @* KHU VỰC ĐĂNG NHẬP / ĐĂNG XUẤT GIỮ NGUYÊN STYLE CŨ *@
+                    <ul class="navbar-nav">
+                        @if (isLoggedIn)
+                        {
+                            <li class="nav-item">
+                                @if (isAdmin)
+                                {
+                                    <span class="nav-link text-dark fw-bold">
+                                        <i class="bi bi-person-badge-fill me-1 text-danger"></i>Hello, Admin
+                                    </span>
+                                }
+                                else
+                                {
+                                    <a class="nav-link text-dark fw-bold text-decoration-underline" asp-page="/Profile/Index" title="Manage your profile">
+                                        <i class="bi bi-person-circle me-1 text-primary"></i>Hello, @(string.IsNullOrWhiteSpace(userName) ? email : userName)!
+                                    </a>
+                                }
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-danger" asp-page="/Login" asp-page-handler="Logout">
+                                    <i class="bi bi-box-arrow-right"></i> Logout
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-primary fw-bold" asp-page="/Login">
+                                    <i class="bi bi-box-arrow-in-right"></i> Login
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted text-center py-3">
+        <div class="container">
+            &copy; 2026 - FUNews Management System
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
